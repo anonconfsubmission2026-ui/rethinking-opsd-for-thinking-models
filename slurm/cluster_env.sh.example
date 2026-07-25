@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Cluster-specific environment. Copy to slurm/cluster_env.sh and edit; every
+# slurm/ template sources slurm/cluster_env.sh if it exists. The values below
+# mirror the setup used for the paper runs.
+
+# Job routing: sbatch reads SBATCH_* environment variables natively.
+export SBATCH_PARTITION=${SBATCH_PARTITION:-<your-gpu-partition>}
+# export SBATCH_QOS=<your-qos>              # some accounts needed this for OLMo runs
+# export SBATCH_MAIL_USER=you@example.com
+# export SBATCH_MAIL_TYPE=END,FAIL
+
+# Compute-node internet access (HF downloads, wandb) goes through a proxy.
+module purge
+module load proxy/default
+
+# NCCL workarounds for a CUDA driver / NCCL version mismatch on the paper
+# cluster's H100 nodes; drop these if your cluster doesn't need them.
+export NCCL_P2P_DISABLE=1
+export NCCL_SHM_DISABLE=1
+
+# Keep Python user-site and caches off the small home quota.
+export PYTHONUSERBASE=/dev/null
+export PYTHONUNBUFFERED=1
+# export UV_CACHE_DIR=/path/to/scratch/$USER/.cache/uv
+# export HF_HOME=/path/to/scratch/$USER/.cache/huggingface
